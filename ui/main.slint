@@ -1,0 +1,65 @@
+// ui/main.slint
+import { SpinBox, ComboBox } from "std-widgets.slint";
+
+export component MainWindow inherits Window {
+    // Data from Rust
+    in property <[string]> timezones;
+    
+    // Two-way bound state
+    in-out property<int> selected-tz;
+    in-out property<int> local-h;
+    in-out property<int> local-m;
+    in-out property<int> gmt-h;
+    in-out property<int> gmt-m;
+
+    VerticalLayout {
+        spacing: 10px;
+        
+        // Local Time - uses SpinBox with 'edited' callback
+        HorizontalLayout {
+            Text { text: "Local:"; }
+            SpinBox {
+                minimum: 0; maximum: 23; step-size: 1;
+                value <=> local-h;
+                edited(v) => { local-updated(); }  // ✅ Correct callback name
+            }
+            Text { text: ":"; }
+            SpinBox {
+                minimum: 0; maximum: 59; step-size: 1;
+                value <=> local-m;
+                edited(v) => { local-updated(); }
+            }
+        }
+
+        // Timezone - ComboBox with 'selected' callback
+        HorizontalLayout {
+            Text { text: "TZ:"; }
+            ComboBox {
+                model: timezones;
+                current-index <=> selected-tz;
+                selected(_) => { tz-updated(); }  // ✅ Correct callback name
+            }
+        }
+
+        // GMT Time
+        HorizontalLayout {
+            Text { text: "GMT:"; }
+            SpinBox {
+                minimum: 0; maximum: 23; step-size: 1;
+                value <=> gmt-h;
+                edited(v) => { gmt-updated(); }
+            }
+            Text { text: ":"; }
+            SpinBox {
+                minimum: 0; maximum: 59; step-size: 1;
+                value <=> gmt-m;
+                edited(v) => { gmt-updated(); }
+            }
+        }
+    }
+
+    // Explicit callbacks that Rust will connect to
+    callback local-updated();
+    callback gmt-updated();
+    callback tz-updated();
+}
